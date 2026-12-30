@@ -216,15 +216,15 @@
         <li><button id="grandmaSleep" data-choice="1"><span class="choice-num">2.</span> Притвориться спящей</button></li>
         <li><button id="grandmaYield" data-choice="2"><span class="choice-num">3.</span> Хорошо, уступаю место</button></li>
       </ol>
-      <div class="rpg-help">↑ ↓ ВЫБРАТЬ · ENTER ПОДТВЕРДИТЬ</div>
+      <div class="rpg-help">↑ ↓ ВЫБРАТЬ, ENTER ПОДТВЕРДИТЬ</div>
     </div>
     <div class="overlay" id="overlay">
       <div class="modal">
-        <div class="modal-kicker" id="modalKicker">НОВОСТИ ПРИГОРОДНОЙ ЛИНИИ</div>
+        <div class="modal-kicker" id="modalKicker"></div>
         <img id="modalImage" class="modal-image" alt="Телеведущая в студии новостей">
         <div class="news-stamp" id="newsStamp"></div>
         <h2 id="modalTitle">Проедь как можно дальше без билета.</h2>
-        <p id="modalText">В эфире — последние новости пригородной линии.</p>
+        <p id="modalText"></p>
         <div class="rules" id="modalRules"></div>
         <button class="primary" id="startBtn">Зайти в вагон</button>
       </div>
@@ -234,17 +234,17 @@
   <div class="control-row">
     <div class="hint"><span class="hint-dot" id="hintDot"></span><span id="hintText">Ходи по вагону. Контролёр может появиться в любом из четырёх вагонов.</span></div>
     <div class="action-controls">
-      <button class="action-btn" id="actionBtn">E · СЕСТЬ / ВСТАТЬ</button>
-      <button class="action-btn" id="ticketBtn">F · БИЛЕТ · 5 С</button>
+      <button class="action-btn" id="actionBtn">E – СЕСТЬ / ВСТАТЬ</button>
+      <button class="action-btn" id="ticketBtn">F – Купить электронный билет</button>
     </div>
   </div>
-  <div class="keys"><kbd>WASD</kbd> ДВИЖЕНИЕ <kbd>E</kbd> СЕСТЬ / ВСТАТЬ <kbd>F</kbd> БИЛЕТ · 5 СЕК</div>
+  <div class="keys"><kbd>WASD</kbd> ДВИЖЕНИЕ <kbd>E</kbd> СЕСТЬ / ВСТАТЬ <kbd>F</kbd> БИЛЕТ </div>
   <div class="mobile-controls" id="mobileControls">
     <div class="dpad">
       <span></span><button class="touchkey" data-key="w">▲</button><span></span>
       <button class="touchkey" data-key="a">◀</button><button class="touchkey" data-key="s">▼</button><button class="touchkey" data-key="d">▶</button>
     </div>
-    <div class="touch-actions"><button class="touchkey" data-action="interact">E · СЕСТЬ</button><button class="touchkey" data-action="ticket">F · БИЛЕТ · 5 С</button></div>
+    <div class="touch-actions"><button class="touchkey" data-action="interact">E – СЕСТЬ</button><button class="touchkey" data-action="ticket">F – БИЛЕТ</button></div>
   </div>
 </div>
 
@@ -292,7 +292,9 @@
   let stationCount=0, stationTimer=0, nextInspectionAt=Infinity, nextStationAt=Infinity, inspectionDue=false, finalStationStop=false, eventMessage='', eventTimer=0, destinationPromptTimer=0;
   const levelStationGoals=[5,10,5,10];
   const randomBetween=(min,max)=>min+Math.random()*(max-min);
-  let level=1, levelStartStation=0, levelTransitionPending=false, levelCompleteNoticePending=false, checkedPassengers=new Set(), controllersEntering=0, controllerEntryDoorsClosed=false, inspectionPassengersQueued=false;
+  let level=1, levelStartStation=0, levelTransitionPending=false, levelCompleteNoticePending=false, retryLevelPending=false, checkedPassengers=new Set(), controllersEntering=0, controllerEntryDoorsClosed=false, inspectionPassengersQueued=false;
+  // Tracks failed attempts separately for each level; the grandma event is skipped on retries.
+  let levelRetryCounts=[0,0,0,0];
   let totalScore=0,levelScore=0,ticketUsed=false,newsIntroPending=false;
   const GAME_ART={
     newsAnchor:'data:image/png;base64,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',
@@ -303,8 +305,8 @@
   const levelNews=[
     {headline:"Контроль начинается с тамбура",body:"В эфире: транспортное управление города внедряет новую систему контроля проверки билетов в рамках проекта \"Новый город – новая жизнь!\". Контролёры будут входить через случайные вагоны и последовательно проверять весь состав. Пассажирам напоминают: если при появлении контролёра вы начнёте переходить из одного вагона в другой, вы рискуете привлечь к себе внимание органов контроля! Подсказка: используй остановки, чтобы перебегать из одного вагона в другой. Не забудь выйти на своей станции!"},
     {headline:"Проверка стала строже",body:"Теперь как только контролёр выходит из поезда, через одну станцию сразу заходит второй контролёр. Мэр прокомментировал ситуацию с безбилетниками так: \"Если понадобится из туалета электричек их доставать, где они любят прятаться, мы, извините, и в сортире их замочим!\" Подсказка: когда ты сидишь, время идёт в три раза быстрее"},
-    {headline:"На линию выходят сразу два контролёра",body:"После пилотного проекта город усиливает контроль: теперь два инспектора одновременно проверяют разные части поезда. Они обмениваются отметками и координируют действия."},
-    {headline:"Мэр был в ярости, когда узнал...",body:"Проблемы с зайцами в поездах достигли своего апогея. Власти обещают довести собираемость платы до максимума. Но если честно, даже мне эта инициатива кажется избыточной и неэффективной. Я больше не могу  молчать, мы, как медиа, тоже должны выражать свою позицию!"}
+    {headline:"На линию выходят сразу два контролёра",body:"После пилотного проекта город усиливает контроль: теперь два инспектора одновременно проверяют разные части поезда. Они обмениваются отметками и координируют действия. Соседние государства выражают глубокую обеспокоенность по поводу усиления мер контроля."},
+    {headline:"Мэр был в ярости, когда узнал...",body:"Проблемы с безбилетни:цами в поездах достигли своего апогея. Власти обещают довести контроль до максимума, потратив большую часть бюджета на контроль билетов. Но, если честно, я не могу больше молчать. Мы, как медиа, должны выражать свою позицию! Даже мне эта инициатива кажется избыточной и неэффективной!"}
   ];
   let nearestSeat=null, sightFactor=0, nearInspector=false;
   const keys=new Set();
@@ -384,7 +386,8 @@
     buildTrain();
     player.x=cars[1].x+carW*.48;player.y=aisleY+42;player.vx=player.vy=0;player.noise=0;player.suspicion=0;player.sitting=false;player.seat=null;player.faceAngle=0;player.idleAisle=0;player.collisionCooldown=0;player.crowdCommentCooldown=0;
     Object.assign(inspector,createInspector());Object.assign(inspector2,createInspector());inspector.number=1;inspector2.number=2;
-    controllersEntering=0;controllerEntryDoorsClosed=false;checkedPassengers=new Set();inspectionPassengersQueued=false;level=1;levelStartStation=0;levelTransitionPending=false;levelCompleteNoticePending=false;
+    controllersEntering=0;controllerEntryDoorsClosed=false;checkedPassengers=new Set();inspectionPassengersQueued=false;level=1;levelStartStation=0;levelTransitionPending=false;levelCompleteNoticePending=false;retryLevelPending=false;
+    levelRetryCounts=[0,0,0,0];
     totalScore=0;levelScore=0;ticketUsed=false;newsIntroPending=true;
     exitingPassengers=[];enteringPassengers=[];doorsOpen=false;platformVisible=false;platformSide=choosePlatformSide();boardingAtStation=false;boardingTimer=0;boardingExtraWait=0;platformStopActive=false;platformStopTimer=0;platformOriginCar=-1;
     inspector.pendingPlayerCar=-1;inspector.playerSpotted=false;
@@ -395,6 +398,30 @@
     showLevelNews(1,{first:true});
     updateHud();
   }
+
+  function retryCurrentLevel(){
+    // Keep completed campaign progress, but discard the failed level's stations and points.
+    const failedLevel=level;
+    const completedStations=levelStartStation;
+    const completedScore=Math.max(0,totalScore-levelScore);
+    const campaignTicketUsed=ticketUsed;
+    const retryCounts=levelRetryCounts.slice();
+    retryCounts[failedLevel-1]=(retryCounts[failedLevel-1]||0)+1;
+    resetGame();
+    // resetGame starts a fresh campaign; restore the attempt history for this retry.
+    levelRetryCounts=retryCounts;
+    level=failedLevel;
+    levelStartStation=completedStations;
+    stationCount=completedStations;
+    totalScore=completedScore;
+    levelScore=0;
+    ticketUsed=campaignTicketUsed;
+    retryLevelPending=false;
+    newsIntroPending=true;
+    showLevelNews(level,{first:false});
+    updateHud();
+  }
+  
   function startCurrentLevel(){
     if(!newsIntroPending||running)return;
     newsIntroPending=false;ended=false;running=true;
@@ -403,6 +430,7 @@
   }
   function showLevelNews(targetLevel,{first=false,viaTicket=false}={}){
     const story=levelNews[targetLevel-1];
+    ui.modalKicker.textContent='';
     ui.modalImage.src=GAME_ART.newsAnchor;
     ui.modalImage.alt='Ведущая сообщает новости о проверках в поездах';
     ui.modalImage.classList.remove('hidden');ui.modalImage.classList.remove('ending-art');
@@ -411,20 +439,20 @@
     renderNewsBody(story.body);
     const controls=first
       ? '<li>WASD — движение</li><li>E — сесть / встать</li><li>F — купить билет за 5 секунд (один раз)</li>'
-      : '<li>Продержись: '+levelStationGoals[targetLevel-1]+' станций</li><li>Контролёров: '+(targetLevel>=3?'2':'1')+'</li><li>F — билет · 5 секунд · один раз за игру</li>';
+      : '<li>Продержись: '+levelStationGoals[targetLevel-1]+' станций</li><li>Контролёров: '+(targetLevel>=3?'2':'1')+'</li><li>F — билет (удерживать 5 секунд, один раз за игру)</li>';
     document.getElementById('modalRules').innerHTML=`<ol class="retro-list">${controls}</ol>`;
-    ui.start.textContent=first?'НАЧАТЬ':`УРОВЕНЬ ${targetLevel} · НАЧАТЬ`;
+    ui.start.textContent=first?'НАЧАТЬ':`УРОВЕНЬ ${targetLevel} НАЧАТЬ`;
     ui.overlay.classList.remove('hidden');
   }
 
   function showLevelComplete(viaTicket=false){
     if(level>=4){
       ended=true;running=false;inspector.mode='off';inspector2.mode='off';levelTransitionPending=false;levelCompleteNoticePending=false;newsIntroPending=false;
-      ui.modalKicker.textContent='ЭКСТРЕННЫЙ ВЫПУСК · НОВОСТИ';
+      ui.modalKicker.textContent='';
       ui.modalImage.src=GAME_ART.newsAnchor;ui.modalImage.alt='Ведущая сообщает решение мэрии';ui.modalImage.classList.remove('hidden','ending-art');
-      ui.newsStamp.textContent='СРОЧНО · РЕШЕНИЕ МЭРИИ';
+      ui.newsStamp.textContent='СРОЧНО: РЕШЕНИЕ МЭРИИ';
       ui.modalTitle.textContent='Мэр сдался: проезд сделали бесплатным!';
-      ui.modalText.textContent='Расходы на контролёров, оборудование и постоянные проверки превысили доходы от продажи билетов. Эксперимент закрыт. Отныне проезд бесплатный.';
+      ui.modalText.textContent='Расходы на контролёров, оборудование и постоянные проверки превысили доходы от продажи билетов. Эксперимент закрыт. Отныне проезд бесплатный, поскольку финансируется сверхбогатыми гражданами и межународными корпорациями.';
       document.getElementById('modalRules').innerHTML=`<ol class="retro-list"><li>04 / 04</li><li>${String(stationCount).padStart(2,'0')} СТАНЦИЙ</li></ol>`;
       ui.start.textContent='ЗАНОВО';ui.overlay.classList.remove('hidden');return;
     }
@@ -442,7 +470,7 @@
   }
 
   function advanceLevel(){
-    level++;levelStartStation=stationCount;levelScore=0;levelTransitionPending=false;levelCompleteNoticePending=false;newsIntroPending=false;ended=false;running=true;
+    level++;levelStartStation=stationCount;levelScore=0;levelTransitionPending=false;levelCompleteNoticePending=false;retryLevelPending=false;newsIntroPending=false;ended=false;running=true;
     Object.assign(inspector,createInspector());inspector.number=1;Object.assign(inspector2,createInspector());inspector2.number=2;
     checkedPassengers=new Set();inspectionPassengersQueued=false;passengers.forEach(p=>{p.checked=false;});controllersEntering=0;controllerEntryDoorsClosed=false;
     doorsOpen=false;platformVisible=false;boardingAtStation=false;boardingTimer=0;boardingExtraWait=0;platformStopActive=false;platformStopTimer=0;
@@ -454,7 +482,7 @@
 
   function endGame(why,title='«Билет, пожалуйста». Тебя раскрыли.'){
     if(ended)return;
-    ended=true;running=false;levelTransitionPending=false;levelCompleteNoticePending=false;newsIntroPending=false;inspector.mode='off';inspector2.mode='off';grandmaEvent.dialogOpen=false;grandmaEvent.active=false;grandmaEvent.state='off';ui.grandmaDialog.classList.add('hidden');
+    ended=true;running=false;levelTransitionPending=false;levelCompleteNoticePending=false;retryLevelPending=true;newsIntroPending=false;inspector.mode='off';inspector2.mode='off';grandmaEvent.dialogOpen=false;grandmaEvent.active=false;grandmaEvent.state='off';ui.grandmaDialog.classList.add('hidden');
     emergencyTicket.active=false;emergencyTicket.held=false;emergencyTicket.progress=0;emergencyTicket.source=null;
     ui.modalKicker.textContent='КОНЕЦ ИГРЫ';
     ui.newsStamp.textContent='ПОЕЗДКА ЗАВЕРШЕНА';
@@ -465,7 +493,7 @@
     ui.modalTitle.textContent=title;
     ui.modalText.textContent=why||'Поездка окончена.';
     document.getElementById('modalRules').innerHTML=`<ol class="retro-list"><li>${String(stationCount).padStart(2,'0')} СТАНЦИЙ</li><li>${String(totalScore).padStart(3,'0')} ОЧКОВ</li></ol>`;
-    ui.start.textContent='ЕЩЁ РАЗ';ui.overlay.classList.remove('hidden');
+    ui.start.textContent='ПОВТОРИТЬ УРОВЕНЬ '+String(level).padStart(2,'0');ui.overlay.classList.remove('hidden');
   }
 
   function nearestFreeSeat(maxDistance=88){
@@ -547,7 +575,7 @@
     totalScore-=before-after;
     levelScore=after;
     doorsOpen=false;platformVisible=false;boardingAtStation=false;platformStopActive=false;platformStopTimer=0;
-    eventMessage='ЭЛЕКТРОННЫЙ БИЛЕТ · УРОВЕНЬ ЗАВЕРШЁН';eventTimer=3.5;
+    eventMessage='ЭЛЕКТРОННЫЙ БИЛЕТ. УРОВЕНЬ ЗАВЕРШЁН';eventTimer=3.5;
     setHint(`Электронный билет куплен один раз за кампанию. Очки уровня уменьшены с ${before} до ${after}.`,'#8a9b91');
     showLevelComplete(true);updateHud();
   }
@@ -560,8 +588,12 @@
       button.setAttribute('aria-pressed',index===grandmaSelected?'true':'false');
     });
   }
+  function controlKeyFromEvent(e){
+    const physicalKeys={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',KeyF:'f'};
+    return physicalKeys[e.code]||(e.key||'').toLowerCase();
+  }
   function onKeyDown(e){
-    const k=e.key.toLowerCase();
+    const k=controlKeyFromEvent(e);
     if(grandmaEvent.dialogOpen){
       if(['arrowup','arrowdown','1','2','3','enter',' ','e','f'].includes(k))e.preventDefault();
       if(k==='arrowup'){grandmaSelected=(grandmaSelected+2)%3;syncGrandmaChoice();}
@@ -581,12 +613,15 @@
       return;
     }
     if(k==='escape'&&!e.repeat){if(emergencyTicket.active)releaseTicketPurchase();return;}
-    if(k===' '&&!e.repeat&&!running&&ended){if(levelCompleteNoticePending){levelCompleteNoticePending=false;showLevelNews(level+1,{viaTicket:ticketUsed});}else if(levelTransitionPending)advanceLevel();else resetGame();return;}
+    // Enter is deliberately not a global confirm/restart key. In particular,
+    // it must not activate the end-screen button and reset the whole campaign.
+    if(k==='enter'){e.preventDefault();return;}
+    if(k===' '&&!e.repeat&&!running&&ended){if(levelCompleteNoticePending){levelCompleteNoticePending=false;showLevelNews(level+1,{viaTicket:ticketUsed});}else if(levelTransitionPending)advanceLevel();else if(newsIntroPending)startCurrentLevel();else if(retryLevelPending)retryCurrentLevel();else resetGame();return;}
     keys.add(k);
   }
-  function onKeyUp(e){const k=e.key.toLowerCase();keys.delete(k);if(k==='f')releaseTicketPurchase();}
+  function onKeyUp(e){const k=controlKeyFromEvent(e);keys.delete(k);if(k==='f')releaseTicketPurchase();}
   window.addEventListener('keydown',onKeyDown,{passive:false});window.addEventListener('keyup',onKeyUp);window.addEventListener('blur',()=>{keys.clear();releaseTicketPurchase();});
-  ui.start.addEventListener('click',()=>{if(levelCompleteNoticePending){levelCompleteNoticePending=false;showLevelNews(level+1,{viaTicket:ticketUsed});}else if(levelTransitionPending)advanceLevel();else if(newsIntroPending)startCurrentLevel();else resetGame();});ui.actionBtn.addEventListener('click',interact);
+  ui.start.addEventListener('click',()=>{if(levelCompleteNoticePending){levelCompleteNoticePending=false;showLevelNews(level+1,{viaTicket:ticketUsed});}else if(levelTransitionPending)advanceLevel();else if(newsIntroPending)startCurrentLevel();else if(retryLevelPending)retryCurrentLevel();else resetGame();});ui.actionBtn.addEventListener('click',interact);
   const ticketDown=e=>{e.preventDefault();beginTicketPurchase('pointer');if(e.currentTarget.setPointerCapture)e.currentTarget.setPointerCapture(e.pointerId);};
   ui.ticketBtn.addEventListener('pointerdown',ticketDown);ui.ticketBtn.addEventListener('pointerup',releaseTicketPointer);ui.ticketBtn.addEventListener('pointercancel',releaseTicketPointer);ui.ticketBtn.addEventListener('lostpointercapture',releaseTicketPointer);
   document.querySelectorAll('[data-key]').forEach(btn=>{
@@ -1216,6 +1251,8 @@
     setHint(finalStationStop?'ЭТО ТВОЯ ОСТАНОВКА! ВЫХОДИ НА ПЛАТФОРМУ ДО ЗАКРЫТИЯ ДВЕРЕЙ!':'Поезд остановился независимо от проверки билетов. Контролёр продолжает свой маршрут.','#8a9b91');
   }
   function tryGrandmaAtCurrentStop(){
+    // After the player has failed this level once, skip the grandma encounter on its replay.
+    if((levelRetryCounts[level-1]||0)>0)return;
     if(!running||ended||grandmaEvent.triggered||grandmaEvent.active||grandmaEvent.dialogOpen)return;
     if(!(boardingAtStation||platformStopActive)||!platformVisible||!doorsOpen)return;
     if(!player.sitting||!player.seat||grandmaEvent.lastAttemptStation===stationCount)return;
@@ -1459,7 +1496,7 @@
       const chaseSpeed=emergencyTicket.active&&emergencyTicket.held&&playerIsStationaryForTicket()?34:(controller.chaseSpeed||222);
       if(d>1)moveInspectorTo(chaseTarget,dt,chaseSpeed,controller);
       const catchDistance=player.sitting?76:26;
-      if(Math.hypot(player.x-controller.x,player.y-controller.y)<catchDistance){endGame('Контролёр подошёл к тебе и потребовал билет. «Билет, пожалуйста».');}
+      if(Math.hypot(player.x-controller.x,player.y-controller.y)<catchDistance){endGame('Контролёр подошёл к тебе и потребовал билет.');}
       return;
     }
     if(controller.mode==='approach'){
@@ -2092,7 +2129,7 @@
     else if(isOnPlatform(player.x,player.y))setHint('ПЛАТФОРМА · ВОЙДИ ЧЕРЕЗ ОТКРЫТУЮ ДВЕРЬ.','#d1a85d');
     else if(player.sitting)setHint('ТЫ СИДИШЬ · ВРЕМЯ ×3.');
     else if(nearInspector)setHint('КОНТРОЛЁР РЯДОМ.','#d1a85d');
-    else setHint('WASD — ХОДИТЬ · E — СЕСТЬ · F — БИЛЕТ.');
+    else setHint('Постарайтесь вести себя естественно, без суеты, не спеша...');
     updateInspectionLine();
   }
 
