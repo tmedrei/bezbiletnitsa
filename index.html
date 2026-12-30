@@ -403,11 +403,10 @@
   }
   function showLevelNews(targetLevel,{first=false,viaTicket=false}={}){
     const story=levelNews[targetLevel-1];
-    ui.modalKicker.textContent='ЭФИР · НОВОСТИ';
     ui.modalImage.src=GAME_ART.newsAnchor;
     ui.modalImage.alt='Ведущая сообщает новости о проверках в поездах';
     ui.modalImage.classList.remove('hidden');ui.modalImage.classList.remove('ending-art');
-    ui.newsStamp.textContent=`НОВОСТИ · УРОВЕНЬ ${targetLevel}`;
+    ui.newsStamp.textContent=`УРОВЕНЬ ${targetLevel}`;
     ui.modalTitle.textContent=story.headline;
     renderNewsBody(story.body);
     const controls=first
