@@ -265,20 +265,136 @@
     .mini-hud span{padding-left:3px;padding-right:3px}
     .mobile-controls .touch-actions .touchkey{height:34px;font-size:8px}
   }
-  .fullscreen-toggle{
-    margin-left:auto;flex:none;padding:6px 9px;border:1px solid #718197;
-    background:#202d40;color:#f1edda;border-radius:0;
-    font:800 9px ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em;
-    cursor:pointer;box-shadow:2px 2px 0 #111b2b;
+
+  /* True edge-to-edge layout: the game scene itself fills the complete viewport. */
+  html, body {
+    width:100%; height:100%; height:100dvh; min-height:0;
+    margin:0 !important; padding:0 !important; overflow:hidden;
+    background:#111b26 !important;
   }
-  .fullscreen-toggle:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #111b2b}
-  @media(max-width:650px){.fullscreen-toggle{padding:5px 6px;font-size:8px}}
-  @media(max-width:380px){.fullscreen-toggle{font-size:7px;padding:4px 5px}}
+  .shell {
+    position:relative; isolation:isolate;
+    width:100vw; height:100vh; height:100dvh; max-width:none !important;
+    min-height:0; margin:0; padding:0 !important; overflow:hidden;
+    display:block;
+  }
+  .canvas-wrap {
+    position:absolute; inset:0; z-index:0;
+    width:100%; height:100%; min-width:0; min-height:0; margin:0;
+    display:block; overflow:hidden; border:0 !important; border-radius:0;
+    background:#c9d0ce; box-shadow:none !important;
+  }
+  .canvas-wrap canvas {
+    display:block; width:100% !important; height:100% !important;
+    max-width:none !important; max-height:none !important;
+    aspect-ratio:auto !important; object-fit:fill !important;
+    touch-action:none; background:#c9d0ce;
+  }
+  .canvas-vignette { display:none !important; }
+
+  /* Small HUD elements float above the full-screen carriage rather than shrinking it. */
+  .shell > header {
+    position:absolute; z-index:8; top:9px; left:12px;
+    width:max-content; max-width:42vw; margin:0; padding:5px 9px;
+    background:#172437d9; border:1px solid #53677d;
+    box-shadow:2px 2px 0 #10192799; pointer-events:none;
+  }
+  .shell > header h1 {
+    color:#f0eddf; font-size:clamp(15px,1.55vw,24px);
+    line-height:1; letter-spacing:.025em; text-shadow:1px 1px #111b2b;
+  }
+  .mini-hud {
+    position:absolute; z-index:8; top:9px; right:12px;
+    width:auto; max-width:52vw; margin:0; padding:5px 8px;
+    background:#172437df; border:1px solid #53677d; box-shadow:2px 2px 0 #10192799;
+    font-size:clamp(9px,.8vw,12px);
+  }
+  .mini-hud span { padding-left:8px; padding-right:8px; }
+  .mini-hud b { font-size:clamp(11px,1vw,15px); }
+  .inspection-line {
+    position:absolute; z-index:8; top:49px; left:12px;
+    width:min(390px,calc(100vw - 24px)); margin:0; padding:5px 8px;
+    background:#172437d9; border:1px solid #53677d; box-shadow:2px 2px 0 #10192799;
+  }
+  .control-row {
+    position:absolute; z-index:8; left:12px; right:12px; bottom:13px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:0; padding:8px 10px;
+    background:#172437df; border:1px solid #53677d; box-shadow:2px 2px 0 #10192799;
+  }
+  .control-row .hint { color:#f0eddf; }
+  .control-row .hint-dot { background:#a8c3ae; }
+  .action-btn { min-width:130px; border-radius:2px; border-color:#8795a4; }
+  .keys {
+    position:absolute; z-index:8; right:14px; bottom:67px;
+    margin:0; padding:4px 7px; color:#f0eddf;
+    background:#172437c9; border:1px solid #53677d;
+  }
+  .keys kbd { background:#e9e9dc; }
+  .mobile-controls { display:none; }
+  .grandma-dialog { bottom:90px; z-index:20; }
+  .overlay { z-index:30; }
+
+  @media (max-width:900px) {
+    .shell > header { top:7px; left:8px; padding:4px 7px; }
+    .mini-hud { top:7px; right:8px; }
+    .inspection-line { top:43px; left:8px; }
+    .control-row { left:8px; right:8px; bottom:8px; padding:6px 8px; }
+    .keys { right:9px; bottom:58px; }
+  }
+  @media (max-width:650px) {
+    .shell > header { top:6px; left:6px; max-width:45vw; }
+    .shell > header h1 { font-size:clamp(12px,3.8vw,18px); }
+    .mini-hud {
+      top:6px; right:6px; max-width:53vw; padding:4px 5px;
+      font-size:8px;
+    }
+    .mini-hud span { gap:3px; padding:1px 4px; }
+    .mini-hud b { font-size:10px; }
+    .inspection-line {
+      top:36px; left:6px; width:calc(100vw - 12px);
+      grid-template-columns:minmax(90px,1fr) minmax(50px,1.3fr) auto;
+      gap:5px; padding:4px 6px;
+    }
+    .inspection-caption { font-size:6px; }
+    .inspection-head strong { font-size:7px; }
+    .inspection-count { font-size:8px; min-width:28px; }
+    .control-row { display:none !important; }
+    .keys { display:none !important; }
+    .mobile-controls {
+      position:absolute; z-index:9; left:7px; right:7px; bottom:max(7px,env(safe-area-inset-bottom));
+      display:flex !important; flex-direction:column; align-items:stretch; gap:5px;
+      padding:6px; margin:0; background:#172437e8; border:1px solid #53677d;
+      box-shadow:2px 2px 0 #10192799;
+    }
+    .mobile-controls .touch-help { display:none !important; }
+    .mobile-controls .touch-actions { display:flex; width:100%; gap:7px; }
+    .mobile-controls .touch-actions .touchkey { height:39px; font-size:9px; }
+    .grandma-dialog { bottom:100px; width:calc(100% - 14px); padding:9px 10px 8px; }
+    .grandma-actions { grid-template-columns:1fr 1fr 1fr; gap:4px; }
+    .grandma-actions button { padding:6px 4px; font-size:9px; }
+  }
+  @media (max-width:380px) {
+    .mini-hud span { padding-left:3px; padding-right:3px; }
+    .mobile-controls .touch-actions .touchkey { height:35px; font-size:8px; padding:0 4px; }
+    .grandma-dialog { bottom:92px; }
+  }
+  @media (max-width:650px) and (orientation:portrait) {
+    .shell::after {
+      content:"ПОВЕРНИТЕ УСТРОЙСТВО\A ГОРИЗОНТАЛЬНО";
+      white-space:pre; position:absolute; z-index:40; inset:0;
+      display:grid; place-content:center; text-align:center;
+      padding:24px; background:#111b26f5; color:#f0eddf;
+      font:800 15px/1.7 ui-monospace,SFMono-Regular,monospace;
+      letter-spacing:.08em; pointer-events:auto;
+    }
+  }
+
 </style>
 </head>
 <body>
 <div class="shell">
-  <header><h1>БЕЗБИЛЕТНИЦА</h1><button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Переключить полноэкранный режим">⛶ НА ВЕСЬ ЭКРАН</button></header>
+  <header><h1>БЕЗБИЛЕТНИЦА</h1></header>
 
   <div class="mini-hud" aria-label="Игровые числа">
     <span>LV <b id="hudLevel">01</b></span>
@@ -339,19 +455,6 @@
   'use strict';
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  const fullscreenBtn = document.getElementById('fullscreenBtn');
-  if(fullscreenBtn){
-    const refreshFullscreenLabel=()=>{fullscreenBtn.textContent=document.fullscreenElement?'⤢ ВЫЙТИ ИЗ ПОЛНОГО ЭКРАНА':'⛶ НА ВЕСЬ ЭКРАН';};
-    fullscreenBtn.addEventListener('click',async()=>{
-      try{
-        if(document.fullscreenElement)await document.exitFullscreen();
-        else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
-      }catch(_err){/* Some mobile browsers do not expose the Fullscreen API for local files. */}
-      refreshFullscreenLabel();
-    });
-    document.addEventListener('fullscreenchange',refreshFullscreenLabel);
-    refreshFullscreenLabel();
-  }
   const W = canvas.width, H = canvas.height;
   // Backdrop snapshot used by open doorways: the opening reveals the real station scene,
   // not a separately painted tile panel or opaque rectangle.
