@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Безбилетница</title>
 <style>
   :root{--ink:#17232a;--muted:#75828a;--paper:#f0f1eb;--panel:#fbfcf8;--line:#d9ded8;--blue:#284e68;--mint:#b9d1c5;--red:#c76558;--yellow:#e4b85c}
@@ -201,11 +201,84 @@
     .canvas-wrap{touch-action:none}
   }
   @media(max-width:380px){.touch-actions .touchkey{font-size:9px;padding:0 5px}}
+
+  /* Full-viewport game layout: the playfield expands to the available screen space. */
+  html,body{width:100%;height:100%;height:100dvh;min-height:0;overflow:hidden}
+  body{padding:0!important;margin:0;background:#111b26!important;background-image:none!important}
+  .shell{
+    width:100vw;max-width:none!important;height:100vh;height:100dvh;min-height:0;
+    margin:0;padding:8px 10px 9px;display:flex;flex-direction:column;gap:0;overflow:hidden;
+  }
+  header{flex:0 0 auto;margin:0 2px 5px;min-height:0}
+  header h1{font-size:clamp(19px,2.5vw,31px);line-height:1}
+  .mini-hud{flex:0 0 auto;margin:0 0 6px;padding:4px 8px;font-size:clamp(9px,.8vw,12px)}
+  .mini-hud span{padding:1px 9px}
+  .inspection-line{flex:0 0 auto;margin:0 0 6px;padding:5px 8px;gap:9px}
+  .canvas-wrap{
+    flex:1 1 0;min-width:0;min-height:0;width:100%;margin:0;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:#152332;border:2px solid #26384b;box-shadow:none;
+  }
+  .canvas-wrap canvas{
+    display:block;flex:0 0 auto;width:auto;height:auto;max-width:100%;max-height:100%;
+    aspect-ratio:1100/650;object-fit:contain;touch-action:none;
+  }
+  .control-row{flex:0 0 auto;min-height:0;padding:6px 2px 0;gap:8px}
+  .hint{font-size:clamp(8px,.72vw,10px)}
+  .action-btn{padding:7px 10px;min-width:116px}
+  .keys{flex:0 0 auto;padding:5px 2px 0;font-size:8px}
+  .mobile-controls{flex:0 0 auto;padding-top:6px;gap:5px}
+  .mobile-controls .touch-help{font-size:9px}
+  .mobile-controls .touch-actions .touchkey{height:40px}
+  .grandma-dialog{bottom:8px}
+  @media(max-height:720px){
+    .shell{padding-top:5px;padding-bottom:5px}
+    header{margin-bottom:3px}
+    header h1{font-size:clamp(17px,2.2vw,25px)}
+    .mini-hud{margin-bottom:4px;padding:3px 7px}
+    .inspection-line{margin-bottom:4px;padding:4px 7px}
+    .control-row{padding-top:4px}
+    .keys{padding-top:3px}
+    .mobile-controls{padding-top:4px}
+  }
+  @media(max-width:650px){
+    .shell{padding:5px 5px max(5px,env(safe-area-inset-bottom))}
+    header{margin:0 2px 4px;display:flex;align-items:center}
+    header h1{font-size:clamp(17px,4vw,23px)}
+    .mini-hud{width:100%;justify-content:space-between;margin-bottom:4px;font-size:9px}
+    .mini-hud span{padding:1px 5px;gap:4px}
+    .inspection-line{grid-template-columns:minmax(105px,1fr) minmax(55px,1.3fr) auto;gap:5px;margin-bottom:4px;padding:4px 6px}
+    .inspection-caption{font-size:6px}
+    .inspection-head strong{font-size:7px}
+    .inspection-count{font-size:8px;min-width:30px}
+    .canvas-wrap{border-width:1px;}
+    .control-row{padding:5px 1px 0;}
+    .control-row .hint{font-size:8px}
+    .mobile-controls{padding-top:4px;gap:4px}
+    .mobile-controls .touch-help{display:none}
+    .mobile-controls .touch-actions .touchkey{height:37px;font-size:9px}
+    .keys{display:none}
+    .grandma-dialog{width:calc(100% - 12px);bottom:5px;padding:9px 10px 7px}
+  }
+  @media(max-width:380px){
+    .shell{padding-left:3px;padding-right:3px}
+    .mini-hud span{padding-left:3px;padding-right:3px}
+    .mobile-controls .touch-actions .touchkey{height:34px;font-size:8px}
+  }
+  .fullscreen-toggle{
+    margin-left:auto;flex:none;padding:6px 9px;border:1px solid #718197;
+    background:#202d40;color:#f1edda;border-radius:0;
+    font:800 9px ui-monospace,SFMono-Regular,monospace;letter-spacing:.04em;
+    cursor:pointer;box-shadow:2px 2px 0 #111b2b;
+  }
+  .fullscreen-toggle:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #111b2b}
+  @media(max-width:650px){.fullscreen-toggle{padding:5px 6px;font-size:8px}}
+  @media(max-width:380px){.fullscreen-toggle{font-size:7px;padding:4px 5px}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <header><h1>БЕЗБИЛЕТНИЦА</h1></header>
+  <header><h1>БЕЗБИЛЕТНИЦА</h1><button class="fullscreen-toggle" id="fullscreenBtn" type="button" aria-label="Переключить полноэкранный режим">⛶ НА ВЕСЬ ЭКРАН</button></header>
 
   <div class="mini-hud" aria-label="Игровые числа">
     <span>LV <b id="hudLevel">01</b></span>
@@ -266,6 +339,19 @@
   'use strict';
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  if(fullscreenBtn){
+    const refreshFullscreenLabel=()=>{fullscreenBtn.textContent=document.fullscreenElement?'⤢ ВЫЙТИ ИЗ ПОЛНОГО ЭКРАНА':'⛶ НА ВЕСЬ ЭКРАН';};
+    fullscreenBtn.addEventListener('click',async()=>{
+      try{
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      }catch(_err){/* Some mobile browsers do not expose the Fullscreen API for local files. */}
+      refreshFullscreenLabel();
+    });
+    document.addEventListener('fullscreenchange',refreshFullscreenLabel);
+    refreshFullscreenLabel();
+  }
   const W = canvas.width, H = canvas.height;
   // Backdrop snapshot used by open doorways: the opening reveals the real station scene,
   // not a separately painted tile panel or opaque rectangle.
@@ -1926,21 +2012,26 @@
     ctx.restore();
     if(!s.occupied&&!s.reserved){ctx.strokeStyle='#8eaa9a';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(x-32,y-37,64,74);ctx.setLineDash([]);}
   }
-  function drawPerson(x,y,color,bag,phase,kind,isPlayer=false,speech='',speechTimer=0,isGrandma=false){
+  function drawPerson(x,y,color,bag,phase,kind,isPlayer=false,speech='',speechTimer=0,isGrandma=false,seatSide=null){
     ctx.save();const bob=Math.sin(elapsed*1.35+phase)*.7;ctx.translate(x,y+bob);
+    // Passengers on the lower seat row face the opposite direction (180°).
+    if(kind==='seated'&&seatSide==='bottom')ctx.rotate(Math.PI);
     if(kind==='standing'){
       ctx.fillStyle='#b8afa0';ctx.beginPath();ctx.ellipse(0,6,12,16,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-9,-7,18,22,6);ctx.fill();ctx.fillStyle='#d7ad8a';ctx.beginPath();ctx.arc(0,-13,7,0,Math.PI*2);ctx.fill();ctx.fillStyle=bag;ctx.beginPath();ctx.roundRect(7,-1,8,14,3);ctx.fill();
     }else{
       ctx.fillStyle='#b9b5a9';ctx.beginPath();ctx.ellipse(0,2,15,19,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-10,-9,20,21,6);ctx.fill();ctx.fillStyle='#dfb895';ctx.beginPath();ctx.arc(0,-13,7,0,Math.PI*2);ctx.fill();ctx.fillStyle=bag;ctx.beginPath();ctx.roundRect(-5,6,10,7,3);ctx.fill();
     }
     if(isPlayer){ctx.strokeStyle='#e6b959';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f0cb72';ctx.beginPath();ctx.arc(13,-14,3,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    // Speech bubbles stay upright even when a seated passenger faces the other way.
     if(!isPlayer&&speech&&speechTimer>0){
+      ctx.save();ctx.translate(x,y+bob);
       ctx.font='800 8px ui-monospace,monospace';const label=speech;const bw=Math.min(150,Math.max(58,ctx.measureText(label).width+14));
       const bx=-bw/2,by=-43;roundRect(ctx,bx,by,bw,18,5,'#fbf8ee','#c8b99d',1);
       ctx.fillStyle='#5e5549';ctx.textAlign='center';ctx.fillText(label,0,by+12,bw-8);
       ctx.fillStyle='#fbf8ee';ctx.beginPath();ctx.moveTo(-4,by+17);ctx.lineTo(0,by+22);ctx.lineTo(5,by+17);ctx.fill();
+      ctx.restore();
     }
-    ctx.restore();
   }
   function drawCar(car,i){
     const x=car.x,mid=x+carW/2;
@@ -2130,6 +2221,8 @@
   function drawPlayer(){
     const x=player.x,y=player.y;
     ctx.save();ctx.translate(x,y);
+    // The lower row faces 180° opposite the upper row, including the player.
+    if(player.sitting&&player.seat?.side==='bottom')ctx.rotate(Math.PI);
     // Passenger-scale top-down sprite: casual streetwear, never a uniform.
     ctx.scale(.84,.84);
     ctx.fillStyle='#64747b';ctx.beginPath();ctx.ellipse(0,17,17,7,0,0,Math.PI*2);ctx.fill();
@@ -2370,9 +2463,9 @@
       drawCar(car,i);drawExteriorDoors(car,i);
     }
     drawVestibules();
-    for(const p of passengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma);
-    for(const p of exitingPassengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma);
-    for(const p of enteringPassengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma);
+    for(const p of passengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma,p.seat?.side??p.side??null);
+    for(const p of exitingPassengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma,p.seat?.side??p.side??null);
+    for(const p of enteringPassengers)if(p.x>=viewLeft&&p.x<=viewRight)drawPerson(p.x,p.y,p.color,p.bag,p.phase,p.kind,false,p.speech,p.speechTimer,!!p.isGrandma,p.seat?.side??p.side??null);
     drawGrandma();
     if(worldXVisible(inspector.x,90))drawCheckedPassenger(inspector);
     if(worldXVisible(inspector2.x,90))drawCheckedPassenger(inspector2);
